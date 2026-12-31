@@ -2,6 +2,8 @@ name: CI
 
 on:
   push:
+    branches-ignore:
+      - fix-battery-rate-overflow
   pull_request:
   workflow_dispatch:
   release:

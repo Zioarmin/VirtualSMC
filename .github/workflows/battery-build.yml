@@ -1,0 +1,39 @@
+name: Battery Build
+
+on:
+  push:
+    branches:
+      - fix-battery-rate-overflow
+  workflow_dispatch:
+
+env:
+  PROJECT_TYPE: KEXT
+  ACID32: 1
+
+jobs:
+  build:
+    name: Build
+    runs-on: macos-15-intel
+    env:
+      JOB_TYPE: BUILD
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: acidanthera/MacKernelSDK
+          path: MacKernelSDK
+      - name: CI Bootstrap
+        run: |
+          src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/ocbuild/master/ci-bootstrap.sh) && eval "$src" || exit 1
+      - name: Lilu Bootstrap
+        run: |
+          src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/Lilu/master/Lilu/Scripts/bootstrap.sh) && eval "$src" || exit 1
+
+      - run: xcodebuild -jobs 1 -target Package -configuration Debug -arch ACID32 -arch x86_64
+      - run: xcodebuild -jobs 1 -target Package -configuration Release -arch ACID32 -arch x86_64
+
+      - name: Upload to Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Artifacts
+          path: build/*/*.zip
