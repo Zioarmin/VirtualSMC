@@ -8,7 +8,6 @@ on:
 
 env:
   PROJECT_TYPE: KEXT
-  ACID32: 1
 
 jobs:
   build:
@@ -22,15 +21,21 @@ jobs:
         with:
           repository: acidanthera/MacKernelSDK
           path: MacKernelSDK
-      - name: CI Bootstrap
+      - name: Verify build environment
         run: |
-          src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/ocbuild/master/ci-bootstrap.sh) && eval "$src" || exit 1
+          sw_vers
+          uname -m
+          xcode-select -p
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-path
+          python3 --version
+
       - name: Lilu Bootstrap
         run: |
           src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/Lilu/master/Lilu/Scripts/bootstrap.sh) && eval "$src" || exit 1
 
-      - run: xcodebuild -jobs 1 -target Package -configuration Debug -arch ACID32 -arch x86_64
-      - run: xcodebuild -jobs 1 -target Package -configuration Release -arch ACID32 -arch x86_64
+      - run: xcodebuild -jobs 1 -target Package -configuration Debug -arch x86_64
+      - run: xcodebuild -jobs 1 -target Package -configuration Release -arch x86_64
 
       - name: Upload to Artifacts
         uses: actions/upload-artifact@v4
