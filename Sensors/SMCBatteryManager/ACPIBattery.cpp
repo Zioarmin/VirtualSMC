@@ -289,6 +289,10 @@ bool ACPIBattery::updateRealTimeStatus(bool quickPoll) {
 	st.presentRate = getNumberFromArray(status, BSTPresentRate);
 	st.remainingCapacity = getNumberFromArray(status, BSTRemainingCapacity);
 	st.presentVoltage = getNumberFromArray(status, BSTPresentVoltage);
+	DBGLOG("acpib", "rawCapacity=%u (0x%08X) state=%u watt=%u previousCapacity=%u",
+		st.remainingCapacity, st.remainingCapacity, st.state,
+		static_cast<unsigned>(st.powerUnitIsWatt), st.lastRemainingCapacity);
+
 	if (st.powerUnitIsWatt) {
 		DBGLOG("acpib", "raw BST present rate: %u (0x%08X), design voltage: %u", st.presentRate, st.presentRate, st.designVoltage);
 		if (st.presentRate != BatteryInfo::ValueUnknown)
@@ -296,11 +300,18 @@ bool ACPIBattery::updateRealTimeStatus(bool quickPoll) {
 		st.remainingCapacity = st.remainingCapacity * 1000 / st.designVoltage;
 	}
 
+
+	DBGLOG("acpib", "convertedCapacity=%u fullCapacity=%u",
+		st.remainingCapacity, st.lastFullChargeCapacity);
+
 	// Sometimes this value can be either reported incorrectly or miscalculated
 	// and exceed the actual capacity. Simply workaround it by capping the value.
 	// REF: https://github.com/acidanthera/bugtracker/issues/565
 	if (st.remainingCapacity > st.lastFullChargeCapacity)
 		st.remainingCapacity = st.lastFullChargeCapacity;
+
+	DBGLOG("acpib", "cappedCapacity=%u", st.remainingCapacity);
+
 
 	// Average rate calculation
 	if (supplementConfig & (1U << BSSAverageRate)) {
