@@ -290,7 +290,9 @@ bool ACPIBattery::updateRealTimeStatus(bool quickPoll) {
 	st.remainingCapacity = getNumberFromArray(status, BSTRemainingCapacity);
 	st.presentVoltage = getNumberFromArray(status, BSTPresentVoltage);
 	if (st.powerUnitIsWatt) {
-		st.presentRate = st.presentRate * 1000 / st.designVoltage;
+		DBGLOG("acpib", "raw BST present rate: %u (0x%08X), design voltage: %u", st.presentRate, st.presentRate, st.designVoltage);
+		if (st.presentRate != BatteryInfo::ValueUnknown)
+			st.presentRate = static_cast<uint64_t>(st.presentRate) * 1000 / st.designVoltage;
 		st.remainingCapacity = st.remainingCapacity * 1000 / st.designVoltage;
 	}
 
